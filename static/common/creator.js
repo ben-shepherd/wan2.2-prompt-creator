@@ -90,13 +90,51 @@ $(document).ready(function() {
         'Night photography / low light',
     ];
 
-    const nsfwProtagonistActionOptions = [
-        'Giving a blowjob', 'Singing', 'Touching own lips', 'Touching own breasts', 'Slowly undressing', 'Lounging on a bed leg spread', 'Sharing an intense, intimate gaze',
-        'Whispering a secret', 'Caressing own skin','Caressing her pussy', 'A passionate kiss', 'lying on her back legs spread', 'On all fours'
-        ,'Fingering her pussy', 'Sqatting over dildo', 'Squatting over penis', 'Penis in vagina','Penis in anus','Doggystyle','Fucked from behind','cumshot on face', 
-        'Leaning against a rain-streaked window', 'Cumshot in ass', 'Facial cumshot', 'Handjob', 'Facefucked' 
-        ,'Deepthroat', 'Applying perfume to neck', 'Lighting a cigarette in a dark room', "Squating", 
-    ];
+    const ACTION_HISTORY_KEY = 'wan.protagonistActionHistory';
+    const ACTION_HISTORY_MAX = 20;
+
+    function loadActionHistory() {
+        try {
+            const raw = localStorage.getItem(ACTION_HISTORY_KEY);
+            if (!raw) {
+                return [];
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed
+                .filter(item => typeof item === 'string' && item.trim())
+                .map(item => item.trim())
+                .slice(0, ACTION_HISTORY_MAX);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function rememberActions(actions) {
+        if (!Array.isArray(actions) || actions.length === 0) {
+            return;
+        }
+        let history = loadActionHistory();
+        actions.forEach(action => {
+            if (typeof action !== 'string') {
+                return;
+            }
+            const trimmed = action.trim();
+            if (!trimmed) {
+                return;
+            }
+            history = history.filter(item => item !== trimmed);
+            history.unshift(trimmed);
+        });
+        history = history.slice(0, ACTION_HISTORY_MAX);
+        try {
+            localStorage.setItem(ACTION_HISTORY_KEY, JSON.stringify(history));
+        } catch (e) {
+            // Ignore quota / private-mode failures
+        }
+    }
 
     const cameraAngleOptions = [
         'Wide Shot', 'Extreme Wide Shot', 'Medium Shot', 'Close-up', 'Extreme Close-up',
@@ -303,7 +341,7 @@ $(document).ready(function() {
     populateSelect('lighting', lightingOptions);
     populateSelect('style', styleOptions);
     populateSelectWithGroups('style', nsfwStyleGroups);
-    populateSelect('protagonist-action', nsfwProtagonistActionOptions);
+    populateSelect('protagonist-action', loadActionHistory());
     populateSelect('camera-angle', cameraAngleOptions);
     populateSelect('camera-movement', cameraMovementOptions);
     populateSelectWithGroups('camera-device', cameraDeviceGroups);
@@ -322,6 +360,8 @@ $(document).ready(function() {
             cameraDevice: $('#camera-device').val(),
             isNsfw: true
         };
+
+        rememberActions(payload.protagonistAction);
 
         $.ajax({
             url: '/creator/generate',
