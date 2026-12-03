@@ -346,9 +346,34 @@ $(document).ready(function() {
     populateSelect('camera-movement', cameraMovementOptions);
     populateSelectWithGroups('camera-device', cameraDeviceGroups);
     
+    function setGenerateLoading(isLoading) {
+        const $btn = $('#generate-button');
+        $btn.prop('disabled', isLoading).toggleClass('is-loading', isLoading);
+        $btn.find('.btn-generate__label').text(isLoading ? 'Generating…' : 'Generate Prompts');
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function renderResult(kind, label, body) {
+        const panelClass = kind === 'error' ? 'result__panel result__panel--error' : 'result__panel result__panel--ok';
+        $('#result-container').html(
+            '<div class="' + panelClass + '">' +
+                '<p class="result__label">' + escapeHtml(label) + '</p>' +
+                '<pre class="result__body">' + escapeHtml(body) + '</pre>' +
+            '</div>'
+        );
+    }
+
     $('#prompt-form').on('submit', function(e) {
         e.preventDefault();
-        $('#generate-button').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Generating...');
+        setGenerateLoading(true);
 
         const payload = {
             scene: $('#scene').val(),
@@ -369,12 +394,12 @@ $(document).ready(function() {
             contentType: 'application/json',
             data: JSON.stringify(payload),
             success: function(response) {
-                $('#result-container').html('<div class="alert alert-success">' + response + '</div>');
-                $('#generate-button').prop('disabled', false).html('Generate Prompts');
+                renderResult('ok', 'Generated prompt', response);
+                setGenerateLoading(false);
             },
             error: function(xhr, status, error) {
-                $('#result-container').html('<div class="alert alert-danger">Error: ' + error + '</div>');
-                $('#generate-button').prop('disabled', false).html('Generate Prompts');
+                renderResult('error', 'Generation failed', error || 'Unknown error');
+                setGenerateLoading(false);
             }
         });
     });
