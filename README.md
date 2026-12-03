@@ -19,6 +19,13 @@ It is always NSFW and ready for local Ollama. Some list items may offend you. Pr
 start.bat
 ```
 
+Stop or restart the local server:
+
+```bat
+stop.bat
+restart.bat
+```
+
 Or manually:
 
 ```bat
