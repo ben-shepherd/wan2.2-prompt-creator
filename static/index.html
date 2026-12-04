@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/adminlte/bower_components/select2/css/select2.min.css">
-    <link rel="stylesheet" href="/common/style.css?v=2">
+    <link rel="stylesheet" href="/common/style.css?v=3">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark/dark.css">
 </head>
 
@@ -70,6 +70,17 @@
             </form>
 
             <section id="result-container" class="result" aria-live="polite"></section>
+
+            <section class="history" aria-label="Previous prompts">
+                <button type="button" id="history-toggle" class="btn-history" aria-expanded="false" aria-controls="history-panel">
+                    <span class="btn-history__label">Previous prompts</span>
+                    <span id="history-count" class="btn-history__count" hidden></span>
+                </button>
+                <div id="history-panel" class="history__panel" hidden>
+                    <ul id="history-list" class="history__list"></ul>
+                    <p id="history-empty" class="history__empty" hidden>No previous prompts yet. Generate one to start a history.</p>
+                </div>
+            </section>
         </main>
 
         <footer class="bay__footer">

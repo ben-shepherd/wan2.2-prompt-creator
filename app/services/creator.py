@@ -9,7 +9,6 @@ def _join(values: list[str]) -> str:
 
 
 async def generate(payload: GenerateRequest) -> str:
-    # isNsfw accepted for API parity; unused in prompt text (same as Java)
     refined_scene = await _generate_caption_and_character(payload.scene, payload.style)
     action_description = await _generate_action_description(
         refined_scene, payload.protagonistAction

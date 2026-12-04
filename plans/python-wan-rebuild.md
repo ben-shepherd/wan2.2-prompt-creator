@@ -32,7 +32,7 @@ Rebuild `wan-prompt-creator` at `wan-prompt-creator-2` in **Python + FastAPI**. 
 **Live product only** (drop Miniaturas login/check/display, chat UI, broken `/creator` route):
 
 - Form fields: scene, lighting, style, protagonistAction (taggable), cameraAngle, cameraMovement, cameraDevice
-- Option catalogs from `wan-prompt-creator/src/main/resources/static/common/creator.js` (including NSFW lists)
+- Option catalogs from `wan-prompt-creator/src/main/resources/static/common/creator.js`
 - `POST /creator/generate` JSON payload → plain-text final prompt
 - Exact 3-stage prompt templates from `CreatorService.java`:
   1. Caption + character from scene + style
@@ -94,7 +94,6 @@ protagonistAction: list[str] = []
 cameraAngle: list[str] = []
 cameraMovement: list[str] = []
 cameraDevice: list[str] = []
-isNsfw: bool = True  # accepted for parity; unused in prompt text
 ```
 
 ## Performance wins (vs Spring Boot)

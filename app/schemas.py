@@ -11,7 +11,6 @@ class GenerateRequest(BaseModel):
     cameraAngle: list[str] = Field(default_factory=list)
     cameraMovement: list[str] = Field(default_factory=list)
     cameraDevice: list[str] = Field(default_factory=list)
-    isNsfw: bool = True
 
     @field_validator(
         "lighting",

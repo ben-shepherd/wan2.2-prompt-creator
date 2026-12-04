@@ -92,6 +92,18 @@ $(document).ready(function() {
 
     const ACTION_HISTORY_KEY = 'wan.protagonistActionHistory';
     const ACTION_HISTORY_MAX = 20;
+    const PROMPT_HISTORY_KEY = 'wan.promptHistory';
+    const PROMPT_HISTORY_MAX = 100;
+
+    function asStringList(value) {
+        if (!Array.isArray(value)) {
+            return [];
+        }
+        return value
+            .filter(item => typeof item === 'string')
+            .map(item => item.trim())
+            .filter(Boolean);
+    }
 
     function loadActionHistory() {
         try {
@@ -131,6 +143,74 @@ $(document).ready(function() {
         history = history.slice(0, ACTION_HISTORY_MAX);
         try {
             localStorage.setItem(ACTION_HISTORY_KEY, JSON.stringify(history));
+        } catch (e) {
+            // Ignore quota / private-mode failures
+        }
+    }
+
+    function normalizePromptEntry(item) {
+        if (!item || typeof item !== 'object') {
+            return null;
+        }
+        const createdAt = typeof item.createdAt === 'number' ? item.createdAt : Date.now();
+        const id = typeof item.id === 'string' && item.id
+            ? item.id
+            : String(createdAt);
+        return {
+            id: id,
+            createdAt: createdAt,
+            scene: typeof item.scene === 'string' ? item.scene : '',
+            lighting: asStringList(item.lighting),
+            style: asStringList(item.style),
+            protagonistAction: asStringList(item.protagonistAction),
+            cameraAngle: asStringList(item.cameraAngle),
+            cameraMovement: asStringList(item.cameraMovement),
+            cameraDevice: asStringList(item.cameraDevice),
+            result: typeof item.result === 'string' ? item.result : ''
+        };
+    }
+
+    function loadPromptHistory() {
+        try {
+            const raw = localStorage.getItem(PROMPT_HISTORY_KEY);
+            if (!raw) {
+                return [];
+            }
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) {
+                return [];
+            }
+            return parsed
+                .map(normalizePromptEntry)
+                .filter(Boolean)
+                .slice(0, PROMPT_HISTORY_MAX);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function rememberPrompt(payload, resultText) {
+        const createdAt = Date.now();
+        const entry = normalizePromptEntry({
+            id: String(createdAt),
+            createdAt: createdAt,
+            scene: payload && typeof payload.scene === 'string' ? payload.scene : '',
+            lighting: payload ? payload.lighting : [],
+            style: payload ? payload.style : [],
+            protagonistAction: payload ? payload.protagonistAction : [],
+            cameraAngle: payload ? payload.cameraAngle : [],
+            cameraMovement: payload ? payload.cameraMovement : [],
+            cameraDevice: payload ? payload.cameraDevice : [],
+            result: typeof resultText === 'string' ? resultText : ''
+        });
+        if (!entry) {
+            return;
+        }
+        let history = loadPromptHistory().filter(item => item.id !== entry.id);
+        history.unshift(entry);
+        history = history.slice(0, PROMPT_HISTORY_MAX);
+        try {
+            localStorage.setItem(PROMPT_HISTORY_KEY, JSON.stringify(history));
         } catch (e) {
             // Ignore quota / private-mode failures
         }
@@ -274,52 +354,6 @@ $(document).ready(function() {
         ],
       },
     ];
-    const nsfwStyleGroups = [
-      {
-        label: '💫 Soft & Suggestive',
-        options: [
-          'Sensual',
-          'Intimate Portrait',
-          'Boudoir',
-          'Soft-focus Dream',
-          'Romantic Glow',
-          'Suggestive Tease',
-          'Lingerie Editorial',
-          'Playful Pin-up',
-          'Voyeuristic Glimpse',
-        ],
-      },
-      {
-        label: '🔥 Erotic & Provocative',
-        options: [
-          'Erotic',
-          'Provocative',
-          'Dark Fantasy',
-          'Arthouse Erotic',
-          'Taboo',
-          'Fetish Fashion',
-          'Striptease Moment',
-          'Erotic Dance',
-          'Zoophilia',
-          'Body Worship',
-          'Teasing Reveal',
-        ],
-      },
-      {
-        label: '🎭 Stylized Erotic Genres',
-        options: [
-          'Gritty Realism',
-          'Film Noir Erotic',
-          'Neo-Noir Erotic',
-          'Baroque Sensuality',
-          'Giallo Erotic Horror',
-          'FemDom Focus',
-          'Submissive Perspective',
-          'Roleplay Scenario (nurse, teacher, maid, etc.)',
-        ],
-      },
-    ];
-
     function populateSelect(selectId, options) {
         const select = $(`#${selectId}`);
         options.forEach(option => {
@@ -340,7 +374,6 @@ $(document).ready(function() {
 
     populateSelect('lighting', lightingOptions);
     populateSelect('style', styleOptions);
-    populateSelectWithGroups('style', nsfwStyleGroups);
     populateSelect('protagonist-action', loadActionHistory());
     populateSelect('camera-angle', cameraAngleOptions);
     populateSelect('camera-movement', cameraMovementOptions);
@@ -371,6 +404,123 @@ $(document).ready(function() {
         );
     }
 
+    function truncateText(value, maxLength) {
+        const text = String(value || '').replace(/\s+/g, ' ').trim();
+        if (!text) {
+            return '';
+        }
+        if (text.length <= maxLength) {
+            return text;
+        }
+        return text.slice(0, maxLength - 1).trimEnd() + '…';
+    }
+
+    function formatHistoryTime(timestamp) {
+        try {
+            return new Date(timestamp).toLocaleString(undefined, {
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        } catch (e) {
+            return '';
+        }
+    }
+
+    function updateHistoryCount(count) {
+        const $count = $('#history-count');
+        if (count > 0) {
+            $count.text(String(count)).prop('hidden', false);
+        } else {
+            $count.text('').prop('hidden', true);
+        }
+    }
+
+    function ensureSelectValues(selectId, values) {
+        const select = $(`#${selectId}`);
+        asStringList(values).forEach(value => {
+            if (select.find('option').filter(function() {
+                return $(this).val() === value;
+            }).length === 0) {
+                select.append(new Option(value, value, false, false));
+            }
+        });
+    }
+
+    function setSelectValues(selectId, values) {
+        const normalized = asStringList(values);
+        ensureSelectValues(selectId, normalized);
+        $(`#${selectId}`).val(normalized).trigger('change');
+    }
+
+    function prefillFromHistory(entry) {
+        if (!entry) {
+            return;
+        }
+        $('#scene').val(entry.scene || '');
+        setSelectValues('lighting', entry.lighting);
+        setSelectValues('style', entry.style);
+        setSelectValues('protagonist-action', entry.protagonistAction);
+        setSelectValues('camera-angle', entry.cameraAngle);
+        setSelectValues('camera-movement', entry.cameraMovement);
+        setSelectValues('camera-device', entry.cameraDevice);
+        const formEl = document.getElementById('prompt-form');
+        if (formEl && typeof formEl.scrollIntoView === 'function') {
+            formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function renderPromptHistory() {
+        const history = loadPromptHistory();
+        const $list = $('#history-list');
+        const $empty = $('#history-empty');
+
+        updateHistoryCount(history.length);
+        $list.empty();
+
+        if (history.length === 0) {
+            $empty.prop('hidden', false);
+            return;
+        }
+
+        $empty.prop('hidden', true);
+        history.forEach(entry => {
+            const title = truncateText(entry.scene, 110) || truncateText(entry.result, 110) || 'Untitled prompt';
+            const meta = formatHistoryTime(entry.createdAt);
+            const $item = $('<li></li>');
+            const $button = $('<button type="button" class="history__item"></button>');
+            $button.attr('data-history-id', entry.id);
+            $button.append($('<span class="history__item-title"></span>').text(title));
+            if (meta) {
+                $button.append($('<span class="history__item-meta"></span>').text(meta));
+            }
+            $item.append($button);
+            $list.append($item);
+        });
+    }
+
+    $('#history-toggle').on('click', function() {
+        const $panel = $('#history-panel');
+        const willOpen = $panel.prop('hidden');
+        $panel.prop('hidden', !willOpen);
+        $(this).attr('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) {
+            renderPromptHistory();
+        }
+    });
+
+    $('#history-list').on('click', '.history__item', function() {
+        const id = $(this).attr('data-history-id');
+        const entry = loadPromptHistory().find(item => item.id === id);
+        if (!entry) {
+            return;
+        }
+        prefillFromHistory(entry);
+    });
+
+    renderPromptHistory();
+
     $('#prompt-form').on('submit', function(e) {
         e.preventDefault();
         setGenerateLoading(true);
@@ -382,8 +532,7 @@ $(document).ready(function() {
             protagonistAction: $('#protagonist-action').val(),
             cameraAngle: $('#camera-angle').val(),
             cameraMovement: $('#camera-movement').val(),
-            cameraDevice: $('#camera-device').val(),
-            isNsfw: true
+            cameraDevice: $('#camera-device').val()
         };
 
         rememberActions(payload.protagonistAction);
@@ -395,6 +544,8 @@ $(document).ready(function() {
             data: JSON.stringify(payload),
             success: function(response) {
                 renderResult('ok', 'Generated prompt', response);
+                rememberPrompt(payload, response);
+                renderPromptHistory();
                 setGenerateLoading(false);
             },
             error: function(xhr, status, error) {
