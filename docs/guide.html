@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guide · WAN 2.2 Prompt Creator</title>
+    <meta name="description" content="Install, configure, and use the WAN 2.2 Prompt Creator with local Ollama.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="doc-shell">
+    <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#api">API</a>
+    </nav>
+
+    <header class="doc-header">
+        <div class="doc-header__inner">
+            <h1>Documentation</h1>
+            <p>A short guide to install the creator, point it at Ollama, and generate WAN 2.2 prompts from the form or API.</p>
+        </div>
+    </header>
+
+    <div class="doc-layout">
+        <aside class="doc-toc" aria-label="On this page">
+            <p>On this page</p>
+            <ol>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#requirements">Requirements</a></li>
+                <li><a href="#quick-start">Quick start</a></li>
+                <li><a href="#using">Using the UI</a></li>
+                <li><a href="#environment">Environment</a></li>
+                <li><a href="#api">API</a></li>
+                <li><a href="#docker">Docker</a></li>
+                <li><a href="#models">Models</a></li>
+            </ol>
+        </aside>
+
+        <main class="doc-main">
+            <section id="overview">
+                <h2>Overview</h2>
+                <p>
+                    WAN 2.2 Prompt Creator is a local FastAPI app that turns a scene description plus lighting,
+                    style, and camera choices into a single image-to-video prompt. Generation runs through a
+                    three-stage chat pipeline against <a href="https://ollama.com/" rel="noopener noreferrer">Ollama</a>.
+                </p>
+                <p>
+                    It is a Python rebuild of the original Java tool, based on
+                    <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">WAN 2.2 · BRKN AI Prompt Generator</a>.
+                </p>
+            </section>
+
+            <section id="requirements">
+                <h2>Requirements</h2>
+                <ul>
+                    <li>Python 3.12+</li>
+                    <li>Local Ollama with a chat model pulled</li>
+                    <li>Optional: Docker, if you prefer a container</li>
+                </ul>
+            </section>
+
+            <section id="quick-start">
+                <h2>Quick start</h2>
+                <p>On Windows, from the project root:</p>
+                <pre><code>start.bat</code></pre>
+                <p>Stop or restart the local server:</p>
+                <pre><code>stop.bat
+restart.bat</code></pre>
+                <h3>Manual setup</h3>
+                <pre><code>python -m venv .venv
+.venv\Scripts\pip install -e .
+.venv\Scripts\python -m uvicorn app.main:app --host 0.0.0.0 --port 8080</code></pre>
+                <p>Open <a href="http://localhost:8080">http://localhost:8080</a>.</p>
+            </section>
+
+            <section id="using">
+                <h2>Using the UI</h2>
+                <ol>
+                    <li>Describe the scene in the main text area.</li>
+                    <li>Pick lighting, style, protagonist action, and camera options (or type custom actions).</li>
+                    <li>Click <strong>Generate Prompts</strong> and wait for the three-stage pipeline to finish.</li>
+                    <li>Copy the final prompt into your WAN 2.2 workflow. Previous results stay in the history panel.</li>
+                </ol>
+            </section>
+
+            <section id="environment">
+                <h2>Environment</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Default</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>OLLAMA_ADDRESS</code></td>
+                            <td><code>http://localhost:11434</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>OLLAMA_MODEL</code></td>
+                            <td><code>reefer/monicacodestral22b:latest</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    Docker defaults <code>OLLAMA_ADDRESS</code> to
+                    <code>http://host.docker.internal:11434</code> so the container can reach Ollama on Windows/macOS.
+                </p>
+            </section>
+
+            <section id="api">
+                <h2>API</h2>
+                <ul>
+                    <li><code>GET /</code> — prompt creator UI</li>
+                    <li><code>POST /creator/generate</code> — JSON body → plain-text final prompt</li>
+                </ul>
+                <h3>Request fields</h3>
+                <pre><code>{
+  "scene": "A robot exploring a futuristic city at night",
+  "lighting": ["neon", "rim light"],
+  "style": ["cinematic"],
+  "protagonistAction": ["walking forward"],
+  "cameraAngle": ["low angle"],
+  "cameraMovement": ["slow dolly in"],
+  "cameraDevice": ["35mm"]
+}</code></pre>
+                <p>All list fields default to empty arrays if omitted. <code>scene</code> is required.</p>
+            </section>
+
+            <section id="docker">
+                <h2>Docker</h2>
+                <pre><code>start-docker.bat</code></pre>
+                <p>Or manually:</p>
+                <pre><code>docker build -t wan-prompt-creator:0.1 .
+docker run --name wan-prompt -p 8080:8080 ^
+  -e OLLAMA_ADDRESS=http://host.docker.internal:11434 ^
+  -e OLLAMA_MODEL=reefer/monicacodestral22b:latest ^
+  wan-prompt-creator:0.1</code></pre>
+            </section>
+
+            <section id="models">
+                <h2>Models you can try</h2>
+                <pre><code>reefer/monicacodestral22b:latest
+HammerAI/mythomax-l2:latest
+qwen2.5:latest
+llama3.1:latest</code></pre>
+                <p>Pull a model with Ollama, then set <code>OLLAMA_MODEL</code> to match.</p>
+            </section>
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <a href="index.html">← Back to home</a>
+            <span>Based on <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">BRKN AI Prompt Generator</a></span>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WAN 2.2 Prompt Creator</title>
+    <meta name="description" content="Compose lighting, style, and camera language into generation-ready WAN 2.2 prompts with a local Ollama pipeline.">
+    <meta property="og:title" content="WAN 2.2 Prompt Creator">
+    <meta property="og:description" content="Compose lighting, style, and camera language into generation-ready WAN 2.2 prompts.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="site-nav" aria-label="Primary">
+        <a href="guide.html">Guide</a>
+        <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">Inspired by BRKN AI</a>
+    </nav>
+
+    <header class="hero">
+        <div class="hero__plane" aria-hidden="true"></div>
+        <div class="hero__visual" aria-hidden="true">
+            <svg viewBox="0 0 900 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="48" y="72" width="780" height="460" rx="8" stroke="#3a4658" stroke-width="2"/>
+                <rect x="78" y="108" width="720" height="360" rx="4" fill="#0f141b" stroke="#2a3442"/>
+                <path d="M78 180h720M78 252h720M78 324h720M78 396h720" stroke="#1c2430" stroke-width="28"/>
+                <rect x="120" y="158" width="140" height="44" rx="2" fill="#c9845a" opacity="0.35"/>
+                <rect x="300" y="230" width="220" height="44" rx="2" fill="#6a8aa0" opacity="0.28"/>
+                <rect x="180" y="302" width="180" height="44" rx="2" fill="#c9845a" opacity="0.22"/>
+                <rect x="420" y="374" width="260" height="44" rx="2" fill="#6a8aa0" opacity="0.2"/>
+                <circle cx="820" cy="120" r="18" stroke="#c9845a" stroke-width="3" opacity="0.7"/>
+                <circle cx="820" cy="120" r="7" fill="#c9845a" opacity="0.85"/>
+                <path d="M70 560h140M70 575h90" stroke="#3a4658" stroke-width="4" stroke-linecap="round"/>
+                <path d="M760 560c40-20 70-55 70-100" stroke="#2a3442" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="hero__content">
+            <p class="hero__brand">WAN 2.2</p>
+            <h1 class="hero__headline">Prompt Creator</h1>
+            <p class="hero__lede">Compose lighting, style, and camera language into a single generation-ready prompt — locally, with Ollama.</p>
+            <div class="hero__ctas">
+                <a class="btn btn--primary" href="guide.html">Read the guide</a>
+                <a class="btn btn--ghost" href="guide.html#quick-start" id="repo-link">Quick start</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="section" id="how">
+        <div class="section__inner">
+            <p class="section__label">How it works</p>
+            <h2 class="section__title">Three stages, one final prompt</h2>
+            <p class="section__lede">A FastAPI app that turns your scene brief and camera choices into a polished image-to-video prompt via a local model.</p>
+            <div class="pipeline">
+                <article class="pipeline__step">
+                    <h3>Caption the scene</h3>
+                    <p>Refine the scene and character description from your brief and style picks.</p>
+                </article>
+                <article class="pipeline__step">
+                    <h3>Lock the action</h3>
+                    <p>Build an action paragraph from protagonist choices and the refined scene.</p>
+                </article>
+                <article class="pipeline__step">
+                    <h3>Ship the prompt</h3>
+                    <p>Merge lighting and camera language into one clean image-to-video prompt.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section cta-band">
+        <div class="section__inner">
+            <div>
+                <p class="section__label">Get started</p>
+                <h2 class="section__title">Run it on your machine</h2>
+                <p class="section__lede">Python 3.12+, a local Ollama model, and one start script. Docker is optional.</p>
+            </div>
+            <a class="btn btn--primary" href="guide.html#quick-start">Open quick start</a>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <span>WAN 2.2 Prompt Creator · Python FastAPI rebuild</span>
+            <span>Based on <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">WAN 2.2 · BRKN AI Prompt Generator</a></span>
+        </div>
+    </footer>
+
+    <script>
+        // When hosted as username.github.io/repo, point the secondary CTA at the GitHub repo
+        (function () {
+            var host = location.hostname;
+            var parts = location.pathname.split("/").filter(Boolean);
+            var link = document.getElementById("repo-link");
+            if (!link || !host.endsWith("github.io") || !parts.length) return;
+            var user = host.replace(".github.io", "");
+            link.href = "https://github.com/" + user + "/" + parts[0];
+            link.textContent = "View on GitHub";
+            link.rel = "noopener noreferrer";
+        })();
+    </script>
+</body>
+</html>

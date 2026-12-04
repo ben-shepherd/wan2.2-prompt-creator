@@ -4,6 +4,17 @@ FastAPI rebuild of the Java WAN 2.2 Prompt Creator. Same form + 3-stage Ollama p
 
 Based on [WAN 2.2 - BRKN AI Prompt Generator](https://github.com/NUVoize/wan22-brkn-prompt-helper).
 
+## Website & guide
+
+Promotional page and short docs live in [`docs/`](docs/) for [GitHub Pages](https://docs.github.com/en/pages):
+
+1. Push this repo to GitHub
+2. **Settings → Pages → Build and deployment**
+3. Source: **Deploy from a branch** → branch `main` (or your default) → folder `/docs`
+4. Site URL will be `https://<user>.github.io/<repo>/`
+
+Local preview: open `docs/index.html` in a browser, or serve the folder with any static server.
+
 ## Requirements
 
 - Python 3.12+
