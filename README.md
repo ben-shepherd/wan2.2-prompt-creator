@@ -13,7 +13,17 @@ Promotional page and short docs live in [`docs/`](docs/) for [GitHub Pages](http
 3. Source: **Deploy from a branch** → branch `main` (or your default) → folder `/docs`
 4. Site URL will be `https://<user>.github.io/<repo>/`
 
-Local preview: open `docs/index.html` in a browser, or serve the folder with any static server.
+Local preview:
+
+```bat
+bin\preview-pages.bat
+```
+
+```bash
+./bin/preview-pages.sh
+```
+
+Then open http://localhost:8765/
 
 ## Requirements
 
@@ -22,15 +32,28 @@ Local preview: open `docs/index.html` in a browser, or serve the folder with any
 
 ## Quick start (local)
 
+Windows:
+
 ```bat
-start.bat
+bin\start.bat
 ```
 
-Stop or restart the local server:
+macOS / Linux:
+
+```bash
+./bin/start.sh
+```
+
+Stop or restart:
 
 ```bat
-stop.bat
-restart.bat
+bin\stop.bat
+bin\restart.bat
+```
+
+```bash
+./bin/stop.sh
+./bin/restart.sh
 ```
 
 Or manually:

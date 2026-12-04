@@ -5,7 +5,7 @@ set PORT=8080
 set OLLAMA_ADDRESS=http://localhost:11434
 set OLLAMA_MODEL=reefer/monicacodestral22b:latest
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 set "PYTHON_EXE="
 where python >nul 2>&1 && for /f "delims=" %%i in ('where python') do (

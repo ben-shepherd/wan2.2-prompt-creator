@@ -51,6 +51,11 @@
                     It is a Python rebuild of the original Java tool, based on
                     <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">WAN 2.2 · BRKN AI Prompt Generator</a>.
                 </p>
+                <p>
+                    Preview this site locally with <code>bin\preview-pages.bat</code> or
+                    <code>./bin/preview-pages.sh</code>, then open
+                    <a href="http://localhost:8765">http://localhost:8765</a>.
+                </p>
             </section>
 
             <section id="requirements">
@@ -65,10 +70,15 @@
             <section id="quick-start">
                 <h2>Quick start</h2>
                 <p>On Windows, from the project root:</p>
-                <pre><code>start.bat</code></pre>
+                <pre><code>bin\start.bat</code></pre>
+                <p>On macOS / Linux:</p>
+                <pre><code>./bin/start.sh</code></pre>
                 <p>Stop or restart the local server:</p>
-                <pre><code>stop.bat
-restart.bat</code></pre>
+                <pre><code>bin\stop.bat
+bin\restart.bat
+
+./bin/stop.sh
+./bin/restart.sh</code></pre>
                 <h3>Manual setup</h3>
                 <pre><code>python -m venv .venv
 .venv\Scripts\pip install -e .

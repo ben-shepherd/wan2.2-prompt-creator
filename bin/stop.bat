@@ -2,7 +2,7 @@
 setlocal
 
 set PORT=8080
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 set "FOUND="
 for /f "tokens=5" %%p in ('netstat -ano ^| findstr ":%PORT% " ^| findstr LISTENING') do (

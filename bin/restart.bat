@@ -1,7 +1,7 @@
 @echo off
 setlocal
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 call "%~dp0stop.bat"
 timeout /t 1 /nobreak >nul
