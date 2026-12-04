@@ -29,6 +29,7 @@
             <p>On this page</p>
             <ol>
                 <li><a href="#overview">Overview</a></li>
+                <li><a href="#credits">Credits</a></li>
                 <li><a href="#requirements">Requirements</a></li>
                 <li><a href="#quick-start">Quick start</a></li>
                 <li><a href="#using">Using the UI</a></li>
@@ -48,14 +49,30 @@
                     three-stage chat pipeline against <a href="https://ollama.com/" rel="noopener noreferrer">Ollama</a>.
                 </p>
                 <p>
-                    It is a Python rebuild of the original Java tool, based on
-                    <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">WAN 2.2 · BRKN AI Prompt Generator</a>.
-                </p>
-                <p>
                     Preview this site locally with <code>bin\preview-pages.bat</code> or
                     <code>./bin/preview-pages.sh</code>, then open
                     <a href="http://localhost:8765">http://localhost:8765</a>.
                 </p>
+            </section>
+
+            <section id="credits">
+                <h2>Credits</h2>
+                <p>
+                    This is a Python FastAPI rebuild of Magno Mabreu’s Java Spring Boot app
+                    <a href="https://github.com/icemagno/wan-prompt-creator" rel="noopener noreferrer">icemagno/wan-prompt-creator</a>.
+                    The form contract and 3-stage Ollama pipeline come from that project.
+                    Concept lineage also includes
+                    <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">WAN 2.2 · BRKN AI Prompt Generator</a>.
+                </p>
+                <h3>What changed</h3>
+                <ul>
+                    <li>Runtime: Spring Boot / Java → FastAPI / Python 3.12+</li>
+                    <li>Removed Miniaturas login, chat UI, and unused routes</li>
+                    <li>Replaced the AdminLTE shell with a dark editing-bay UI</li>
+                    <li>Added prompt history and remembered typed protagonist actions</li>
+                    <li>Trimmed static assets; added <code>bin/</code> launchers for Windows and bash</li>
+                    <li>Added this GitHub Pages promo site and guide</li>
+                </ul>
             </section>
 
             <section id="requirements">
@@ -166,7 +183,7 @@ llama3.1:latest</code></pre>
     <footer class="site-footer">
         <div class="site-footer__inner">
             <a href="index.html">← Back to home</a>
-            <span>Based on <a href="https://github.com/NUVoize/wan22-brkn-prompt-helper" rel="noopener noreferrer">BRKN AI Prompt Generator</a></span>
+            <span>Rebuild of <a href="https://github.com/icemagno/wan-prompt-creator" rel="noopener noreferrer">icemagno/wan-prompt-creator</a></span>
         </div>
     </footer>
 </body>

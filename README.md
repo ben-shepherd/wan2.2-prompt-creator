@@ -1,8 +1,27 @@
 # WAN 2.2 Prompt Creator (Python)
 
-FastAPI rebuild of the Java WAN 2.2 Prompt Creator. Same form + 3-stage Ollama pipeline; no Miniaturas/chat leftovers.
+Local FastAPI app that turns a scene brief plus lighting, style, and camera choices into a WAN 2.2 image-to-video prompt via a 3-stage Ollama pipeline.
 
-Based on [WAN 2.2 - BRKN AI Prompt Generator](https://github.com/NUVoize/wan22-brkn-prompt-helper).
+## Credits
+
+This project is a **Python rebuild** of Magno Mabreu’s Java Spring Boot app:
+
+- **[icemagno/wan-prompt-creator](https://github.com/icemagno/wan-prompt-creator)** — previous creator (Java / Spring Boot)
+
+That project itself builds on:
+
+- **[NUVoize/wan22-brkn-prompt-helper](https://github.com/NUVoize/wan22-brkn-prompt-helper)** — WAN 2.2 · BRKN AI Prompt Generator
+
+### What changed in this rebuild
+
+| Kept from the Java app | Changed here |
+|------------------------|--------------|
+| Form fields and option catalogs | Stack: Spring Boot / Java → FastAPI / Python 3.12+ |
+| 3-stage Ollama prompt pipeline | Dropped Miniaturas login, chat UI, and unused routes |
+| `POST /creator/generate` contract | Dark “editing bay” UI (AdminLTE shell removed) |
+| Local Ollama + Docker wiring | Prompt history; remembers recent typed protagonist actions |
+| | Trimmed static assets; `bin/` launchers (Windows + bash) |
+| | GitHub Pages promo site + guide under `docs/` |
 
 ## Website & guide
 
